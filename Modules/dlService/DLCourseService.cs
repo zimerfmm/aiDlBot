@@ -1,0 +1,55 @@
+﻿using aiDlBot.Modules.dlService.Config;
+using aiDlBot.Modules.dlService.Interfaces;
+using aiDlBot.Modules.dlService.Models;
+using AiDlBot.Modules.dlApi;
+using AiDlBot.Modules.dlApi.Models;
+using Microsoft.Extensions.Caching.Memory;
+using System.Text.Json;
+
+namespace aiDlBot.Modules.dlService
+{
+    public class DLCourseService : IDLCourseService
+    {
+        private readonly HttpClient _client;
+        private readonly IDlAuthService _authService;
+        private readonly UserInfo _userInfo;
+        private readonly IMemoryCache _cache;
+        private readonly Uri _url = new Uri("https://dl.gsu.by/restapi/get-course-node");
+        public DLCourseService(HttpClient client, IDlAuthService dlAuthService, UserInfo userInfo, IMemoryCache cache)
+        {
+            _client = client;
+            _authService = dlAuthService;
+            _userInfo = userInfo;
+            _cache = cache;
+        }
+
+        public async Task<string> GetRootIdByCourseId(string courseId)
+        {
+            string? sessionId = await _cache.GetOrCreateAsync("DLSID", async entry =>
+            {
+                return (await _authService.LoginAsync(_userInfo)).Value;
+            });
+
+            if (string.IsNullOrEmpty(sessionId))
+            {
+                throw new Exception("sessionId is null!");
+            }
+
+            var formData = new Dictionary<string, string>
+            {
+                { "sessionId", sessionId },
+                { "courseId", courseId }
+            };
+
+            var content = JsonContent.Create(formData);
+            var response = await _client.PostAsync(_url, content);
+
+            response.EnsureSuccessStatusCode();
+
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+
+            var answer = response.Content.ReadFromJsonAsync<DLCourseNodeModel>(options).Result;
+            return answer?.TasksRootId.ToString() ?? "0";
+        }
+    }
+}
