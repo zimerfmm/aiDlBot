@@ -8,7 +8,7 @@ using System.Text.Json;
 
 namespace aiDlBot.Modules.dlService
 {
-    public class DlUserInitializer
+    public class DlUserInitializer : IDlUserInitializer
     {
         private readonly HttpClient _client;
         private readonly IDlAuthService _authService;

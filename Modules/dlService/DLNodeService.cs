@@ -8,7 +8,7 @@ using System.Text.Json;
 
 namespace aiDlBot.Modules.dlService
 {
-    public class DLNodeService
+    public class DLNodeService : IDLNodeService
     {
         private readonly HttpClient _client;
         private readonly IDLCourseService _courseService;
@@ -54,7 +54,7 @@ namespace aiDlBot.Modules.dlService
             var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
 
             var answer = response.Content.ReadFromJsonAsync<DLNodeTree>(options).Result;
-            return answer;
+            return answer ?? new DLNodeTree();
         }
     }
 }

@@ -27,28 +27,17 @@ namespace AiDlBot.Modules.dlApi
                 return new Cookie("DLSID", sessionId ?? "");
             }
 
-            string url1 = "https://dl.gsu.by/login.jsp";
-            var formData1 = new Dictionary<string, string>
-            {
-                { "id", userInfo.Name },
-                { "password", userInfo.Password }
-            };
-
-            string url2 = "https://dl.gsu.by/logon.asp";
-            var formData2 = new Dictionary<string, string>
+            string url = "https://dl.gsu.by/logon.asp";
+            var formData = new Dictionary<string, string>
             {
                 { "id", userInfo.Id },
                 { "password", userInfo.Password },
                 { "logon", "submit" }
             };
 
-            var content1 = new FormUrlEncodedContent(formData1);
-            var response1 = await _client.PostAsync(url1, content1);
-            response1.EnsureSuccessStatusCode(); // response1 needed for get session
-
-            var content2 = new FormUrlEncodedContent(formData2);
-            var response2 = await _client.PostAsync(url2, content2);
-            response2.EnsureSuccessStatusCode(); // response2 needed for get dlsid (dl ssession id)
+            var content = new FormUrlEncodedContent(formData);
+            var response = await _client.PostAsync(url, content);
+            response.EnsureSuccessStatusCode(); // response2 needed for get dlsid (dl ssession id)
 
             var uri = new Uri("https://dl.gsu.by");
 
@@ -56,7 +45,7 @@ namespace AiDlBot.Modules.dlApi
                 _cookieContainer?.GetCookies(uri).Cast<Cookie>().FirstOrDefault(c => c.Name == "DLSID")?.Value ?? string.Empty
             );
 
-            _cache.Set("DLSID", ansValue, TimeSpan.FromHours(12));
+            _cache.Set("DLSID", ansValue, TimeSpan.FromHours(3));
 
             return new Cookie("DLSID", ansValue);
         }

@@ -16,7 +16,6 @@ namespace aiDlBot.Modules.RegisterService
             var myUserInfo = new UserInfo
             {
                 Id = "190780",
-                Name = "zimerfm",
                 Password = ""
             };
             services.AddSingleton(myUserInfo);
@@ -30,7 +29,7 @@ namespace aiDlBot.Modules.RegisterService
                     UseCookies = true
                 });
 
-            services.AddHttpClient<DlUserInitializer>()
+            services.AddHttpClient<IDlUserInitializer, DlUserInitializer>()
                 .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
                 {
                     CookieContainer = cookieContainer,
@@ -44,7 +43,14 @@ namespace aiDlBot.Modules.RegisterService
                     UseCookies = true
                 });
 
-            services.AddHttpClient<DLNodeService>()
+            services.AddHttpClient<IDLNodeService, DLNodeService>()
+                .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+                {
+                    CookieContainer = cookieContainer,
+                    UseCookies = true
+                });
+
+            services.AddHttpClient<DLTaskService>()
                 .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
                 {
                     CookieContainer = cookieContainer,
